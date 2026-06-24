@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit iLPN Interactive Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --blue:#002b54;
+      --red:#c8102e;
+      --ink:#172033;
+      --muted:#5e6b7f;
+      --soft:#eef3f8;
+      --line:#d7e0ea;
+      --white:#ffffff;
+      --shadow:0 24px 70px rgba(0,0,0,.18);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Oswald', Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(200,16,46,.16), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(0,43,84,.22), transparent 34%),
+        linear-gradient(135deg,#f7f9fc 0%,#e8eef6 100%);
+      color:var(--ink);
+      min-height:100vh;
+      letter-spacing:.2px;
+    }
+    .app{max-width:1180px;margin:0 auto;padding:28px 18px 44px}
+    .brand{
+      background:var(--blue);
+      color:#fff;
+      border-radius:var(--radius);
+      padding:18px 26px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      box-shadow:var(--shadow);
+      border-bottom:7px solid var(--red);
+    }
+    .brand img{height:54px;width:auto;display:block}
+    .brand h1{font-size:clamp(1.5rem,3vw,2.7rem);margin:0;text-transform:uppercase;font-weight:700;line-height:1.05}
+    .brand p{margin:6px 0 0;color:#dce7f3;font-size:1.05rem;font-weight:300}
+    .screen{display:none;margin-top:24px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid rgba(0,43,84,.10)}
+    .screen.active{display:block}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:0;min-height:560px}
+    .panel{padding:34px}
+    .panel.dark{background:linear-gradient(160deg,var(--blue),#001a33);color:#fff;position:relative;overflow:hidden}
+    .panel.dark:after{content:"";position:absolute;right:-120px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:rgba(200,16,46,.25)}
+    h2{font-size:2.2rem;margin:0 0 12px;color:var(--blue);text-transform:uppercase}
+    .dark h2{color:#fff}
+    .lead{font-size:1.25rem;line-height:1.45;margin:0 0 20px;color:var(--muted);font-family:Arial,sans-serif;letter-spacing:0}
+    .dark .lead{color:#e5edf6}
+    .callout{background:#f7f9fc;border-left:6px solid var(--red);padding:18px;border-radius:14px;margin:22px 0;font-family:Arial,sans-serif;line-height:1.5;color:#26364a}
+    .dark .callout{background:rgba(255,255,255,.10);color:#fff;border-left-color:#fff}
+    video{width:100%;border-radius:18px;background:#000;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+    .btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+    button{font-family:'Oswald', Arial, sans-serif;cursor:pointer;border:0;border-radius:14px;padding:13px 24px;font-size:1.08rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;transition:.2s ease;box-shadow:0 8px 18px rgba(0,43,84,.16)}
+    button.primary{background:var(--red);color:#fff}
+    button.secondary{background:var(--blue);color:#fff}
+    button.ghost{background:#eef3f8;color:var(--blue);box-shadow:none;border:1px solid var(--line)}
+    button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+    button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .meta div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px;position:relative;z-index:1}
+    .meta strong{display:block;font-size:1.5rem;color:#fff}.meta span{color:#dce7f3;font-family:Arial,sans-serif;font-size:.95rem}
+    .question-layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0;min-height:650px}
+    .question-main{padding:34px 38px}.question-side{background:#f4f7fb;border-left:1px solid var(--line);padding:28px;display:flex;flex-direction:column;gap:16px}
+    .progress{height:13px;background:#e5ebf3;border-radius:99px;overflow:hidden;margin:18px 0 8px}.bar{height:100%;background:linear-gradient(90deg,var(--red),#e9455f);width:0%;transition:.3s ease}
+    .q-kicker{color:var(--red);text-transform:uppercase;font-size:1.05rem;font-weight:700;margin-bottom:6px}.q-title{font-size:2rem;line-height:1.2;margin:0 0 22px;color:var(--blue)}
+    .answers{display:grid;gap:12px}.answer{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;padding:16px;background:#fff;cursor:pointer;transition:.18s ease;font-family:Arial,sans-serif;letter-spacing:0;line-height:1.35;font-size:1.02rem}.answer:hover{border-color:#9db2c8;background:#fbfdff}.answer input{margin-top:4px;accent-color:var(--red);transform:scale(1.15)}.answer.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,43,84,.10)}.answer.correct{border-color:#16864f;background:#effaf4}.answer.incorrect{border-color:var(--red);background:#fff2f4}
+    .feedback{display:none;margin-top:20px;border-radius:16px;padding:18px;font-family:Arial,sans-serif;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#effaf4;border:1px solid #b7e5c8;color:#0c5931}.feedback.bad{background:#fff2f4;border:1px solid #f0b5bf;color:#791122}
+    .side-title{font-size:1.2rem;text-transform:uppercase;color:var(--blue);margin:0}.ref-img{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center}.ref-img img{max-width:100%;max-height:390px;object-fit:contain;border-radius:12px}.ref-img p,.ref-caption,#refCaption{display:none!important}.hint{display:none!important}
+    .results-wrap{padding:34px;display:grid;grid-template-columns:360px 1fr;gap:28px}.score-card{background:var(--blue);color:#fff;border-radius:20px;padding:28px;border-bottom:7px solid var(--red)}.score-num{font-size:4.6rem;line-height:.95;font-weight:700}.score-label{font-family:Arial,sans-serif;color:#dce7f3;margin-top:8px}.name-box{margin-top:22px;background:rgba(255,255,255,.1);padding:16px;border-radius:16px}.name-box label{display:block;text-transform:uppercase;margin-bottom:8px}.name-box input{width:100%;border:0;border-radius:10px;padding:12px 14px;font-size:1rem;font-family:Arial,sans-serif}.name-box button{width:100%;margin-top:10px;background:#fff;color:var(--blue);box-shadow:none}.summary{border:1px solid var(--line);border-radius:20px;overflow:hidden}.summary h2{padding:24px 24px 0}.print-name{font-size:1.35rem;color:var(--blue);padding:0 24px 16px;margin:0}.review-list{padding:0 24px 24px;display:grid;gap:12px}.review-item{border:1px solid var(--line);border-radius:14px;padding:14px;font-family:Arial,sans-serif;line-height:1.35}.review-item strong{font-family:'Oswald';font-size:1.04rem;color:var(--blue);letter-spacing:.2px}.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:.78rem;margin-left:7px}.pass{background:#e7f6ed;color:#0c5931}.fail{background:#ffe8ec;color:#8a1022}
+    .print-header{display:none}.small{font-family:Arial,sans-serif;color:var(--muted);line-height:1.45}.hidden{display:none!important}
+    @media(max-width:900px){.hero,.question-layout,.results-wrap{grid-template-columns:1fr}.question-side{border-left:0;border-top:1px solid var(--line)}.meta{grid-template-columns:1fr}.brand{align-items:flex-start;flex-direction:column}.brand img{height:44px}}
+    @media print{body{background:#fff}.app{padding:0}.brand,.btnrow,.name-box,.no-print,.question-layout,.hero{display:none!important}.screen{display:block!important;box-shadow:none;border:0;margin:0}.results-wrap{display:block;padding:0}.score-card{background:#fff!important;color:#000;border:2px solid #000;border-radius:0;margin-bottom:18px}.score-label{color:#000}.summary{border:0}.summary h2,.print-name,.review-list{padding-left:0;padding-right:0}.print-header{display:block;text-align:center;border-bottom:2px solid #000;margin-bottom:18px;padding-bottom:12px}.print-header img{height:45px;background:#002b54;padding:8px;border-radius:4px}.review-item{break-inside:avoid}.badge{border:1px solid #000;color:#000;background:#fff}.score-num{font-size:3rem}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="brand">
+      <img src="assets/NFI-logo_white.png" alt="NFI logo" />
+      <div>
+        <h1>Audit iLPN Assessment</h1>
+        <p>RF Mobile Process • Knowledge Check</p>
+      </div>
+    </header>
+
+    <section id="startScreen" class="screen active">
+      <div class="hero">
+        <div class="panel">
+          <h2>Review the Process</h2>
+          <p class="lead">Watch the Audit iLPN process video, then complete the 10-question assessment. Questions focus on performance decisions, process order, multiple-SKU pallets, and error handling.</p>
+          <video controls preload="metadata">
+            <source src="assets/Audit_iLPN_Video.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="callout"><strong>Reminder:</strong> This assessment is designed to confirm that learners can apply the process, not just recognize screens. Read each scenario carefully before selecting an answer.</div>
+          <div class="btnrow"><button class="primary" onclick="startQuiz()">Begin Assessment</button></div>
+        </div>
+        <div class="panel dark">
+          <h2>What You’ll Be Measured On</h2>
+          <p class="lead">To pass, you should be able to explain the purpose of an iLPN audit, navigate to the transaction, perform the scan and quantity steps, respond to exceptions, and finish the audit correctly.</p>
+          <div class="meta">
+            <div><strong>10</strong><span>multiple-choice questions</span></div>
+            <div><strong>80%</strong><span>recommended passing score</span></div>
+            <div><strong>Print</strong><span>results with learner name</span></div>
+          </div>
+          <div class="callout">If a pallet has multiple SKUs, each SKU must be scanned and verified before selecting <strong>End LPN Audit</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="screen">
+      <div class="question-layout">
+        <main class="question-main">
+          <div class="q-kicker" id="qKicker">Question 1 of 10</div>
+          <h2 class="q-title" id="qTitle"></h2>
+          <div class="progress"><div class="bar" id="progressBar"></div></div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="btnrow">
+            <button class="secondary" id="submitBtn" onclick="submitAnswer()">Submit</button>
+            <button class="primary hidden" id="nextBtn" onclick="nextQuestion()">Next</button>
+          </div>
+        </main>
+        <aside class="question-side">
+          <h3 class="side-title" id="sideTitle">RF Reference</h3>
+          <div class="ref-img" id="refWrap"><img id="refImg" src="" alt="RF screen reference"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="screen">
+      <div class="print-header">
+        <img src="assets/NFI-logo_white.png" alt="NFI logo"><h1>Audit iLPN Assessment Results</h1>
+      </div>
+      <div class="results-wrap">
+        <aside class="score-card">
+          <h2>Results</h2>
+          <div class="score-num" id="scoreNum">0%</div>
+          <div class="score-label" id="scoreLabel">Score details</div>
+          <div class="name-box no-print">
+            <label for="learnerName">Learner Name</label>
+            <input id="learnerName" type="text" placeholder="Enter learner name" />
+            <button onclick="updateName()">Submit Name</button>
+          </div>
+          <div class="btnrow no-print">
+            <button class="primary" onclick="window.print()">Print Results</button>
+            <button class="ghost" onclick="restartQuiz()">Retake Assessment</button>
+          </div>
+        </aside>
+        <main class="summary">
+          <h2>Assessment Review</h2>
+          <p class="print-name" id="printName">Learner: ____________________</p>
+          <div class="review-list" id="reviewList"></div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+<script>
+const questions = [
+  {
+    q:"Before using the RF device, what should you do first during an iLPN audit?",
+    options:["Immediately scan the iLPN and let Manhattan Active identify any issue.","Physically inspect the pallet, confirm the case count, and check for damaged cartons or extra LPNs.","Select End LPN Audit to open the audit session, then inspect the pallet.","Scan only one item on the pallet and compare it to the ASN."],
+    answer:1,
+    explanation:"Begin with a physical inspection. Confirm the case count and look for damage, extra LPNs, or discrepancies before continuing.",
+    img:"SelectInventoryManagementRFDevice.png"
+  },
+  {
+    q:"Where do you navigate from the WM Mobile main menu to begin the transaction?",
+    options:["Receiving, then Audit iLPN","Inventory Management, then Audit iLPN","Tasks, then iLPN Inquiry","Outbound Processing, then Audit iLPN"],
+    answer:1,
+    explanation:"Audit iLPN is accessed through the Inventory Management menu.",
+    img:"SelectInventoryManagementRFDevice.png"
+  },
+  {
+    q:"After selecting Inventory Management, which menu option starts the audit workflow?",
+    options:["Create iLPN","Modify iLPN","Audit iLPN","iLPN Inquiry"],
+    answer:2,
+    explanation:"Choose Audit iLPN from the Inventory Management options to open the audit screen.",
+    img:"SelectAuditiLPNRFDevice.png"
+  },
+  {
+    q:"What is the correct action on the first Audit iLPN transaction screen?",
+    options:["Scan the item/SKU first so the system can locate the container.","Enter the number of packs before scanning the pallet barcode.","Scan the iLPN barcode located on the pallet.","Tap End LPN Audit to generate a blank audit record."],
+    answer:2,
+    explanation:"The first scan in the Audit iLPN workflow is the iLPN barcode located on the pallet.",
+    img:"ScaniLPNRFDevice.png"
+  },
+  {
+    q:"A container scan produces an error message indicating the status is invalid. What should the learner do next?",
+    options:["Override the error by scanning the same barcode again until it accepts.","Contact a Lead or Supervisor before proceeding.","Enter the quantity manually and finish the audit.","Use iLPN Inquiry to change the container status."],
+    answer:1,
+    explanation:"If an error message appears, stop and contact a Lead or Supervisor before proceeding.",
+    img:"ScaniLPNErrorRFDevice.png"
+  },
+  {
+    q:"Once the iLPN scan is accepted, what should be scanned next?",
+    options:["The item or SKU barcode on the product.","The user badge of the person performing the audit.","The destination location barcode.","The trailer or dock door barcode."],
+    answer:0,
+    explanation:"After the iLPN is accepted, scan the item or SKU barcode on the product.",
+    img:"ScanItemRFDevice.png"
+  },
+  {
+    q:"What quantity should be entered on the quantity screen?",
+    options:["The expected ASN quantity even if the pallet count is different.","The number of packs in the iLPN.","The number of cartons damaged during inspection only.","The total number of iLPNs on the trailer."],
+    answer:1,
+    explanation:"Enter the number of packs in the iLPN for the item being audited.",
+    img:"EnterQtyRFDevice.png"
+  },
+  {
+    q:"The pallet contains three different SKUs. What is the correct process before completing the audit?",
+    options:["Scan one representative SKU and enter the total quantity for the whole pallet.","Scan each item/SKU and verify the pack quantity for each one before ending the audit.","End the audit after the first SKU, then create a new iLPN for the remaining SKUs.","Skip the item scan and notify Inventory Control that the pallet is mixed."],
+    answer:1,
+    explanation:"For multiple-SKU pallets, continue scanning each item and verifying the related quantity. End the audit only after all items are verified.",
+    img:"ScanItemRFDevice.png"
+  },
+  {
+    q:"When is it appropriate to tap End LPN Audit?",
+    options:["As soon as the container barcode is accepted.","After the first item on any pallet is scanned.","Only after all items and quantities in the iLPN have been verified.","Only when an error message appears."],
+    answer:2,
+    explanation:"Tap End LPN Audit after all items and quantities have been verified for the iLPN.",
+    img:"ScanItemRFDevice.png"
+  },
+  {
+    q:"Why is using the Audit iLPN RF process important instead of relying only on a visual check?",
+    options:["It creates accurate inventory records and a verified audit trail in Manhattan Active.","It automatically changes every discrepant quantity to match the ASN.","It replaces the need to report pallet discrepancies to Inventory Control.","It prevents the user from needing to inspect the pallet physically."],
+    answer:0,
+    explanation:"The RF audit supports inventory accuracy and creates a verified audit trail in Manhattan Active. It does not replace reporting discrepancies or physical inspection.",
+    img:"EnterQtyRFDevice.png"
+  }
+];
+let current = 0;
+let selected = null;
+let submitted = false;
+let responses = [];
+function $(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function startQuiz(){current=0;responses=[];renderQuestion();show('quizScreen')}
+function renderQuestion(){
+  selected=null;submitted=false;
+  const item=questions[current];
+  $('qKicker').textContent=`Question ${current+1} of ${questions.length}`;
+  $('qTitle').textContent=item.q;
+  $('progressBar').style.width=`${(current/questions.length)*100}%`;
+  $('answers').innerHTML='';
+  item.options.forEach((opt,i)=>{
+    const label=document.createElement('label');
+    label.className='answer';
+    label.innerHTML=`<input type="radio" name="answer" value="${i}"><span>${opt}</span>`;
+    label.addEventListener('click',()=>selectAnswer(i));
+    $('answers').appendChild(label);
+  });
+  $('feedback').className='feedback'; $('feedback').textContent='';
+  $('submitBtn').classList.remove('hidden'); $('submitBtn').disabled=true;
+  $('nextBtn').classList.add('hidden');
+  $('nextBtn').textContent=current===questions.length-1?'View Results':'Next';
+  $('refImg').src=`assets/${item.img}`;
+}
+function selectAnswer(i){ if(submitted) return; selected=i; document.querySelectorAll('.answer').forEach((a,idx)=>a.classList.toggle('selected',idx===i)); $('submitBtn').disabled=false; }
+function submitAnswer(){
+  if(selected===null || submitted) return;
+  submitted=true;
+  const item=questions[current];
+  const correct=selected===item.answer;
+  responses[current]={selected,correct};
+  document.querySelectorAll('.answer').forEach((a,idx)=>{a.classList.remove('selected'); if(idx===item.answer)a.classList.add('correct'); if(idx===selected && !correct)a.classList.add('incorrect'); a.querySelector('input').disabled=true;});
+  $('feedback').className=`feedback show ${correct?'good':'bad'}`;
+  $('feedback').innerHTML=`<strong>${correct?'Correct.':'Not quite.'}</strong> ${item.explanation}`;
+  $('submitBtn').classList.add('hidden'); $('nextBtn').classList.remove('hidden'); $('progressBar').style.width=`${((current+1)/questions.length)*100}%`;
+}
+function nextQuestion(){ if(current<questions.length-1){current++; renderQuestion();} else {showResults();} }
+function showResults(){
+  const correct=responses.filter(r=>r&&r.correct).length;
+  const pct=Math.round((correct/questions.length)*100);
+  $('scoreNum').textContent=`${pct}%`;
+  $('scoreLabel').textContent=`${correct} out of ${questions.length} correct • ${pct>=80?'Recommended pass':'Review recommended'}`;
+  $('reviewList').innerHTML='';
+  questions.forEach((q,i)=>{
+    const r=responses[i];
+    const div=document.createElement('div');
+    div.className='review-item';
+    const learner = r ? q.options[r.selected] : 'No answer selected';
+    div.innerHTML=`<strong>Q${i+1}. ${q.q}</strong> <span class="badge ${r&&r.correct?'pass':'fail'}">${r&&r.correct?'Correct':'Review'}</span><br><em>Your answer:</em> ${learner}<br><em>Correct answer:</em> ${q.options[q.answer]}<br>${q.explanation}`;
+    $('reviewList').appendChild(div);
+  });
+  updateName(); show('resultsScreen');
+}
+function updateName(){
+  const name=$('learnerName').value.trim();
+  $('printName').textContent = name ? `Learner: ${name}` : 'Learner: ____________________';
+}
+function restartQuiz(){show('startScreen')}
+</script>
+</body>
+</html>
